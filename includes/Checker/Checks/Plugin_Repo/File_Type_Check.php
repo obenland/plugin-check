@@ -34,7 +34,9 @@ class File_Type_Check extends Abstract_File_Check {
 	const TYPE_LIBRARY_CORE    = 64;
 	const TYPE_COMPOSER        = 128;
 	const TYPE_AI_INSTRUCTIONS = 256;
-	const TYPE_ALL             = 511; // Same as all of the above with bitwise OR.
+	const TYPE_SENSITIVE       = 512;
+	const TYPE_SOURCE_FOLDERS  = 1024;
+	const TYPE_ALL             = 2047; // Same as all of the above with bitwise OR.
 
 	/**
 	 * Bitwise flags to control check behavior.
@@ -109,6 +111,12 @@ class File_Type_Check extends Abstract_File_Check {
 		}
 		if ( $this->flags & self::TYPE_AI_INSTRUCTIONS ) {
 			$this->look_for_ai_instructions( $result, $files );
+		}
+		if ( $this->flags & self::TYPE_SENSITIVE ) {
+			$this->look_for_sensitive_files( $result, $files );
+		}
+		if ( $this->flags & self::TYPE_SOURCE_FOLDERS ) {
+			$this->look_for_source_folders( $result, $files );
 		}
 	}
 
@@ -609,6 +617,106 @@ class File_Type_Check extends Abstract_File_Check {
 				'',
 				9
 			);
+		}
+	}
+
+	/**
+	 * Looks for sensitive files that should not be included in plugins.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param Check_Result $result The check result to amend, including the plugin context to check.
+	 * @param array        $files  List of absolute file paths.
+	 */
+	protected function look_for_sensitive_files( Check_Result $result, array $files ) {
+		$sensitive_files = self::filter_files_by_extensions(
+			$files,
+			array( 'sql', 'sqlite', 'db', 'mdb', 'bak' )
+		);
+
+		foreach ( $sensitive_files as $file ) {
+			$this->add_result_error_for_file(
+				$result,
+				__( 'Sensitive database or backup files are not permitted in plugins.', 'plugin-check' ),
+				'sensitive_files',
+				$file,
+				0,
+				0,
+				'',
+				7
+			);
+		}
+
+		// Check for sensitive configuration files by filename pattern.
+		$env_patterns = array(
+			'/\/\.env(?:\.\w+)?$/',
+			'/\/wp-config\.php$/',
+			'/\/\.htpasswd$/',
+		);
+
+		$plugin_path = $result->plugin()->path();
+		foreach ( $files as $file ) {
+			$relative_path = str_replace( $plugin_path, '', $file );
+			foreach ( $env_patterns as $pattern ) {
+				if ( preg_match( $pattern, '/' . $relative_path ) ) {
+					$this->add_result_error_for_file(
+						$result,
+						__( 'Sensitive configuration files are not permitted in plugins.', 'plugin-check' ),
+						'sensitive_config_files',
+						$file,
+						0,
+						0,
+						'',
+						7
+					);
+					break;
+				}
+			}
+		}
+	}
+
+	/**
+	 * Looks for uncompiled source folders that should not be included in production plugins.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param Check_Result $result The check result to amend, including the plugin context to check.
+	 * @param array        $files  List of absolute file paths.
+	 */
+	protected function look_for_source_folders( Check_Result $result, array $files ) {
+		$source_indicators = array(
+			'webpack.config.js',
+			'webpack.config.ts',
+			'tsconfig.json',
+			'rollup.config.js',
+			'rollup.config.mjs',
+			'vite.config.js',
+			'vite.config.ts',
+			'.babelrc',
+			'babel.config.js',
+			'babel.config.json',
+			'Gruntfile.js',
+			'Gulpfile.js',
+		);
+
+		foreach ( $files as $file ) {
+			$basename = basename( $file );
+			if ( in_array( $basename, $source_indicators, true ) ) {
+				$this->add_result_warning_for_file(
+					$result,
+					sprintf(
+						/* translators: %s: file name */
+						__( 'Build configuration file "%s" detected. Uncompiled source and build tooling should not be included in production plugins.', 'plugin-check' ),
+						$basename
+					),
+					'source_build_file',
+					$file,
+					0,
+					0,
+					'https://developer.wordpress.org/plugins/wordpress-org/common-issues/#included-unneeded-folders',
+					5
+				);
+			}
 		}
 	}
 

@@ -101,6 +101,12 @@ class Default_Check_Repository extends Empty_Check_Repository {
 				'minified_files'             => new Checks\Plugin_Repo\Minified_Files_Check(),
 				'direct_file_access'         => new Checks\Plugin_Repo\Direct_File_Access_Check(),
 				'external_admin_menu_links'  => new Checks\Plugin_Repo\External_Admin_Menu_Links_Check(),
+				'dangerous_domains'          => new Checks\Security\Dangerous_Domains_Check(),
+				'file_operations'            => new Checks\Security\File_Operations_Check(),
+				'hosting_specific'           => new Checks\Plugin_Repo\Hosting_Specific_Check(),
+				'external_services'          => new Checks\Plugin_Repo\External_Services_Check(),
+				'known_libraries'            => new Checks\Plugin_Repo\Known_Libraries_Check(),
+				'freemius_config'            => new Checks\Plugin_Repo\Freemius_Config_Check(),
 			)
 		);
 

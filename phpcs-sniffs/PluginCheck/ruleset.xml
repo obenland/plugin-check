@@ -10,8 +10,14 @@
 	<rule ref="PluginCheck.CodeAnalysis.Offloading" />
 	<rule ref="PluginCheck.CodeAnalysis.RequiredFunctionParameters" />
 	<rule ref="PluginCheck.CodeAnalysis.SettingSanitization" />
+	<rule ref="PluginCheck.CodeAnalysis.ForbiddenFunctions" />
+	<rule ref="PluginCheck.CodeAnalysis.RestRoutePermissions" />
+	<rule ref="PluginCheck.CodeAnalysis.RestrictedHookParameters" />
+	<rule ref="PluginCheck.CodeAnalysis.RestrictedClasses" />
+	<rule ref="PluginCheck.CodeAnalysis.CallbackEscaping" />
 	<rule ref="PluginCheck.Security.VerifyNonce" />
 	<rule ref="PluginCheck.Security.DirectDB" />
+	<rule ref="PluginCheck.Security.InsecureInputUsage" />
 
 	<!-- Minified PHP files are not allowed without the original source -->
 	<rule ref="Internal.Tokenizer.Exception">

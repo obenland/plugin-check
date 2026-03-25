@@ -102,6 +102,13 @@ class Plugin_Updater_Check_Tests extends WP_UnitTestCase {
 				'update_modification_detected',
 				false,
 			),
+			'Updater Constants'                    => array(
+				Plugin_Updater_Check::TYPE_PLUGIN_UPDATER_ROUTINES,
+				'test-plugin-updater-constants-errors/load.php',
+				'load.php',
+				'update_modification_detected',
+				false,
+			),
 		);
 	}
 

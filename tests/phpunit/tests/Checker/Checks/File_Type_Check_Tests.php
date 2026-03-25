@@ -385,6 +385,43 @@ class File_Type_Check_Tests extends WP_UnitTestCase {
 		$this->assertEmpty( $warnings );
 	}
 
+	public function test_run_with_sensitive_file_errors() {
+		$check_context = new Check_Context( UNIT_TESTS_PLUGIN_DIR . 'test-plugin-file-type-sensitive-errors/load.php' );
+		$check_result  = new Check_Result( $check_context );
+
+		$check = new File_Type_Check( File_Type_Check::TYPE_SENSITIVE );
+		$check->run( $check_result );
+
+		$errors = $check_result->get_errors();
+
+		$this->assertNotEmpty( $errors );
+
+		// Check extension-based detection (.sql).
+		$this->assertArrayHasKey( 'database.sql', $errors );
+		$this->assertTrue( isset( $errors['database.sql'][0][0][0] ) );
+		$this->assertSame( 'sensitive_files', $errors['database.sql'][0][0][0]['code'] );
+
+		// Check pattern-based detection (.env).
+		$this->assertArrayHasKey( '.env', $errors );
+		$this->assertTrue( isset( $errors['.env'][0][0][0] ) );
+		$this->assertSame( 'sensitive_config_files', $errors['.env'][0][0][0]['code'] );
+	}
+
+	public function test_run_with_source_folder_warnings() {
+		$check_context = new Check_Context( UNIT_TESTS_PLUGIN_DIR . 'test-plugin-file-type-source-errors/load.php' );
+		$check_result  = new Check_Result( $check_context );
+
+		$check = new File_Type_Check( File_Type_Check::TYPE_SOURCE_FOLDERS );
+		$check->run( $check_result );
+
+		$warnings = $check_result->get_warnings();
+
+		$this->assertNotEmpty( $warnings );
+		$this->assertArrayHasKey( 'webpack.config.js', $warnings );
+		$this->assertTrue( isset( $warnings['webpack.config.js'][0][0][0] ) );
+		$this->assertSame( 'source_build_file', $warnings['webpack.config.js'][0][0][0]['code'] );
+	}
+
 	public function test_markdown_files_in_subfolders_allowed() {
 		$check_context = new Check_Context( UNIT_TESTS_PLUGIN_DIR . 'test-plugin-ai-instructions-without-errors/load.php' );
 		$check_result  = new Check_Result( $check_context );

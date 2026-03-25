@@ -158,4 +158,26 @@
 	<!-- Check for discouraged functions. -->
 	<rule ref="PluginCheck.CodeAnalysis.DiscouragedFunctions"/>
 
+	<!-- Check for forbidden/dangerous function usage. -->
+	<rule ref="PluginCheck.CodeAnalysis.ForbiddenFunctions"/>
+
+	<!-- Check for REST route permission callback. -->
+	<rule ref="PluginCheck.CodeAnalysis.RestRoutePermissions">
+		<severity>7</severity>
+	</rule>
+
+	<!-- Check for restricted hook parameter usage. -->
+	<rule ref="PluginCheck.CodeAnalysis.RestrictedHookParameters"/>
+
+	<!-- Check for restricted class usage. -->
+	<rule ref="PluginCheck.CodeAnalysis.RestrictedClasses"/>
+
+	<!-- Check for insecure use of user input in sensitive functions. -->
+	<rule ref="PluginCheck.Security.InsecureInputUsage">
+		<severity>7</severity>
+	</rule>
+
+	<!-- Check for callback escaping requirements. -->
+	<rule ref="PluginCheck.CodeAnalysis.CallbackEscaping"/>
+
 </ruleset>

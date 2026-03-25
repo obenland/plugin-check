@@ -214,6 +214,15 @@ class Plugin_Updater_Check extends Abstract_File_Check {
 			'#auto_update_plugin#',
 			'#pre_set_site_transient_update_\w+#i',
 			'#_site_transient_update_\w+#i',
+			'#define\s*\(\s*[\'"]AUTOMATIC_UPDATER_DISABLED[\'"]\s*,#',
+			'#define\s*\(\s*[\'"]WP_AUTO_UPDATE_CORE[\'"]\s*,#',
+			'#remove_action\s*\(\s*[\'"]wp_version_check[\'"]#',
+			'#remove_action\s*\(\s*[\'"]wp_update_plugins[\'"]#',
+			'#remove_action\s*\(\s*[\'"]wp_update_themes[\'"]#',
+			'#remove_action\s*\(\s*[\'"]wp_maybe_auto_update[\'"]#',
+			'#(?:update_option|add_option|delete_option)\s*\(\s*[\'"]auto_update_plugins[\'"]#',
+			'#upgrader_source_selection#',
+			'#upgrader_pre_download#',
 		);
 
 		foreach ( $look_for_regex as $regex ) {
